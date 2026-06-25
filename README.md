@@ -33,15 +33,6 @@ scratch    2     2025-06-24T11:05    2025-06-25T13:50  ^
 
 `scratch` is detached (no one's looking at it); the rest have a client.
 
-```
-$ tmuxLsd name
-name       wins  created             activity
-0          1     2025-06-20T09:12    2025-06-25T14:02
-dev        3     2025-06-19T08:30    2025-06-25T14:28
-main       4     2025-06-22T18:44    2025-06-25T14:31
-scratch    2     2025-06-24T11:05    2025-06-25T13:50  ^
-```
-
 ## How it works
 
 One `tmux ls -F` call emits five fields per session — last activity, creation
