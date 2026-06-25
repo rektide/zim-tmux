@@ -1,0 +1,45 @@
+#!/usr/bin/env zsh
+# tmuxLsd [activity|created|name|wins]
+# List tmux sessions as an aligned table. A trailing caret ( ^ ) marks
+# sessions with no client attached.
+#
+# Requires: tmux, GNU date (date -d @<epoch>), column(1).
+#
+# Dual-mode file:
+#   * Sourced (by init.zsh during zim load) -> defines the tmuxLsd function.
+#   * Executed directly (./tmuxLsd ...)     -> defines, then runs it.
+# ZSH_EVAL_CONTEXT is `toplevel` only when executed; every `source` appends a
+# `file` segment, so loading the module defines the function without running it.
+
+tmuxLsd() {
+	emulate -L zsh
+
+	(( ${+commands[tmux]} )) || return 1
+
+	local sort_key
+	case "${1:-activity}" in
+		created) sort_key='-nk2,2' ;;
+		name)    sort_key='-k3,3'  ;;
+		wins)    sort_key='-nk4,4' ;;
+		activity|*) sort_key='-nk1,1' ;;
+	esac
+
+	tmux ls -F "#{session_activity}	#{session_created}	#{session_name}	#{session_windows}	#{session_attached}" \
+		| sort -t'	' $sort_key \
+		| {
+			printf 'name\twins\tcreated\tactivity\n'
+			while IFS='	' read -r activity created name wins attached; do
+				date_created=$(date -d @"$created" +"%FT%H:%M" 2>/dev/null || echo "$created")
+				date_activity=$(date -d @"$activity" +"%FT%H:%M" 2>/dev/null || echo "$activity")
+				det=$([ "$attached" = 1 ] || echo "^")
+				printf '%s\t%s\t%s\t%s %s\n' "$name" "$wins" "$date_created" "$date_activity" "$det"
+			done
+		  } | column -t
+	# Alternative rendering with miller (supports filtering / sorting / joins):
+	#   replace the trailing `| column -t` with `| mlr --itsv --opprint cat`
+}
+
+# Run only when executed directly; when sourced we stop after defining above.
+if [[ $ZSH_EVAL_CONTEXT == toplevel ]]; then
+	tmuxLsd "$@"
+fi

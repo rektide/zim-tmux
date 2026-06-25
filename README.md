@@ -40,11 +40,22 @@ time, name, window count, and attach state — tab-separated. The stream is pipe
 through `sort`, reformatted into local time via GNU `date -d @<epoch>`, and
 aligned with `column -t`.
 
+### Dual-mode file
+
+[`tmuxLsd`](tmuxLsd) is both the function definition and a runnable script. It
+tells the two apart via `$ZSH_EVAL_CONTEXT`, which is `toplevel` only when the
+file is executed and gains a `file` segment on every `source`:
+
+- **sourced** by [`init.zsh`](init.zsh) at module load → defines `tmuxLsd`,
+  runs nothing;
+- **executed** directly (`path/to/tmuxLsd name`) → defines then runs it.
+
+So the module never touches `PATH`, and loading has no side effects.
+
 ### miller variant
 
 For richer table ops (filtering, joins, re-sorting), swap the trailing
-`column -t` for miller — see the note at the bottom of
-[`functions/tmuxLsd`](functions/tmuxLsd):
+`column -t` for miller — see the note at the bottom of [`tmuxLsd`](tmuxLsd):
 
 ```
 | mlr --itsv --opprint cat
@@ -64,6 +75,7 @@ Add to your `~/.zimrc`:
 zmodule rektide/zim-tmux
 ```
 
-On load, [`init.zsh`](init.zsh) is a no-op unless `tmux` is on `PATH`; the
-`tmuxLsd` function itself is autoloaded on first call from
-[`functions/`](functions).
+On load, [`init.zsh`](init.zsh) bails out unless `tmux` is on `PATH`, then
+sources [`tmuxLsd`](tmuxLsd) — which *defines* the function (see
+[dual-mode](#dual-mode-file)) without running anything. The same file is also
+executable directly for use outside a zsh that has the module loaded.
