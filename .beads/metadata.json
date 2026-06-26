@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "zimtmux",
+  "project_id": "f7288322-2697-4487-9b7d-530682ef62f8"
+}
